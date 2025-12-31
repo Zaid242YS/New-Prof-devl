@@ -1,0 +1,903 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProDev Portfolio - Professional Development Manager</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+    
+    /* Auth Styles */
+    .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .auth-card { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 450px; width: 100%; }
+    .auth-card h1 { color: #667eea; margin-bottom: 30px; font-size: 32px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #374151; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 16px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; transition: all 0.3s; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+    .btn { padding: 12px 24px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; font-size: 14px; }
+    .btn-primary { background: #667eea; color: white; width: 100%; }
+    .btn-primary:hover { background: #5568d3; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); }
+    .btn-secondary { background: #e5e7eb; color: #374151; }
+    .btn-secondary:hover { background: #d1d5db; }
+    .btn-sm { padding: 8px 16px; font-size: 13px; }
+    .auth-link { text-align: center; margin-top: 20px; color: #6b7280; }
+    .auth-link a { color: #667eea; text-decoration: none; font-weight: 600; }
+    .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    
+    /* Main App */
+    .app-header { background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .app-brand { font-size: 24px; font-weight: 700; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .app-nav { display: flex; gap: 24px; }
+    .nav-item { padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 500; color: #6b7280; transition: all 0.3s; }
+    .nav-item:hover, .nav-item.active { background: #f3f4f6; color: #667eea; }
+    .user-menu { display: flex; align-items: center; gap: 16px; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
+    
+    .main-content { padding: 32px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+    .page-header h1 { font-size: 32px; color: #111827; }
+    
+    /* Cards */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: all 0.3s; }
+    .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.15); transform: translateY(-2px); }
+    .stat-card { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+    .stat-value { font-size: 48px; font-weight: 700; margin: 16px 0; }
+    .stat-label { opacity: 0.9; font-size: 14px; }
+    
+    .project-card { cursor: pointer; border: 2px solid #e5e7eb; }
+    .project-card:hover { border-color: #667eea; }
+    .project-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px; }
+    .project-title { font-size: 20px; font-weight: 600; color: #111827; margin-bottom: 8px; }
+    .project-meta { color: #6b7280; font-size: 14px; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+    .badge-primary { background: #dbeafe; color: #1e40af; }
+    .badge-success { background: #d1fae5; color: #065f46; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .skill-tag { background: #f3f4f6; color: #667eea; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+    
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+    .modal { background: white; border-radius: 16px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .modal-header { padding: 24px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h2 { font-size: 24px; color: #111827; }
+    .modal-body { padding: 24px; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 12px; }
+    .close-btn { background: none; border: none; font-size: 28px; cursor: pointer; color: #9ca3af; padding: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+    .close-btn:hover { background: #f3f4f6; color: #111827; }
+    
+    .empty-state { text-align: center; padding: 80px 20px; color: #9ca3af; }
+    .empty-icon { font-size: 64px; margin-bottom: 16px; }
+    .flex { display: flex; }
+    .gap-10 { gap: 10px; }
+    .mb-20 { margin-bottom: 20px; }
+    .mt-20 { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script type="text/babel">
+    const { useState, useEffect, createContext, useContext } = React;
+    
+    // Data Store
+    class DataStore {
+      constructor() {
+        this.key = 'prodev_data';
+        if (!localStorage.getItem(this.key)) {
+          localStorage.setItem(this.key, JSON.stringify({
+            users: [], currentUser: null, projects: [], skills: [], endorsements: [], tasks: [], artifacts: []
+          }));
+        }
+      }
+      
+      get() { return JSON.parse(localStorage.getItem(this.key)); }
+      set(data) { localStorage.setItem(this.key, JSON.stringify(data)); }
+      
+      createUser(user) {
+        const data = this.get();
+        const newUser = { id: Date.now().toString(), ...user, createdAt: new Date().toISOString() };
+        data.users.push(newUser);
+        this.set(data);
+        return newUser;
+      }
+      
+      login(email, password) {
+        const data = this.get();
+        const user = data.users.find(u => u.email === email && u.password === password);
+        if (user) {
+          data.currentUser = user.id;
+          this.set(data);
+        }
+        return user;
+      }
+      
+      getCurrentUser() {
+        const data = this.get();
+        return data.currentUser ? data.users.find(u => u.id === data.currentUser) : null;
+      }
+      
+      logout() {
+        const data = this.get();
+        data.currentUser = null;
+        this.set(data);
+      }
+      
+      createProject(project) {
+        const data = this.get();
+        const newProject = { id: Date.now().toString(), userId: data.currentUser, ...project, createdAt: new Date().toISOString() };
+        data.projects.push(newProject);
+        this.set(data);
+        return newProject;
+      }
+      
+      getUserProjects(userId) {
+        return this.get().projects.filter(p => p.userId === userId);
+      }
+      
+      updateProject(id, updates) {
+        const data = this.get();
+        const idx = data.projects.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          data.projects[idx] = { ...data.projects[idx], ...updates };
+          this.set(data);
+        }
+      }
+      
+      deleteProject(id) {
+        const data = this.get();
+        data.projects = data.projects.filter(p => p.id !== id);
+        this.set(data);
+      }
+      
+      createSkill(skill) {
+        const data = this.get();
+        const newSkill = { id: Date.now().toString(), userId: data.currentUser, ...skill };
+        data.skills.push(newSkill);
+        this.set(data);
+        return newSkill;
+      }
+      
+      getUserSkills(userId) {
+        return this.get().skills.filter(s => s.userId === userId);
+      }
+      
+      createEndorsement(endorsement) {
+        const data = this.get();
+        const newEndorsement = { id: Date.now().toString(), userId: data.currentUser, ...endorsement, createdAt: new Date().toISOString() };
+        data.endorsements.push(newEndorsement);
+        this.set(data);
+        return newEndorsement;
+      }
+      
+      getUserEndorsements(userId) {
+        return this.get().endorsements.filter(e => e.userId === userId);
+      }
+      
+      createTask(task) {
+        const data = this.get();
+        const newTask = { id: Date.now().toString(), ...task, completed: false };
+        data.tasks.push(newTask);
+        this.set(data);
+        return newTask;
+      }
+      
+      getProjectTasks(projectId) {
+        return this.get().tasks.filter(t => t.projectId === projectId);
+      }
+      
+      updateTask(id, updates) {
+        const data = this.get();
+        const idx = data.tasks.findIndex(t => t.id === id);
+        if (idx !== -1) {
+          data.tasks[idx] = { ...data.tasks[idx], ...updates };
+          this.set(data);
+        }
+      }
+    }
+    
+    const store = new DataStore();
+    const AppContext = createContext();
+    
+    // App Provider
+    const AppProvider = ({ children }) => {
+      const [user, setUser] = useState(null);
+      const [loading, setLoading] = useState(true);
+      
+      useEffect(() => {
+        setUser(store.getCurrentUser());
+        setLoading(false);
+      }, []);
+      
+      return (
+        <AppContext.Provider value={{
+          user,
+          setUser,
+          loading,
+          login: (email, password) => {
+            const u = store.login(email, password);
+            if (u) setUser(u);
+            return !!u;
+          },
+          register: (data) => {
+            const u = store.createUser(data);
+            setUser(u);
+          },
+          logout: () => {
+            store.logout();
+            setUser(null);
+          }
+        }}>
+          {children}
+        </AppContext.Provider>
+      );
+    };
+    
+    const useApp = () => useContext(AppContext);
+    
+    // Login Component
+    const Login = ({ onToggle }) => {
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+      const [error, setError] = useState('');
+      const { login } = useApp();
+      
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!email || !password) {
+          setError('Please fill all fields');
+          return;
+        }
+        if (!login(email, password)) {
+          setError('Invalid credentials');
+        }
+      };
+      
+      return (
+        <div className="auth-wrapper">
+          <div className="auth-card">
+            <h1>Welcome Back</h1>
+            {error && <div className="alert alert-error">{error}</div>}
+            <form onSubmit={handleSubmit}>
+              <div className="form-group">
+                <label>Email</label>
+                <input type="email" value={email} onChange={e => setEmail(e.target.value)} />
+              </div>
+              <div className="form-group">
+                <label>Password</label>
+                <input type="password" value={password} onChange={e => setPassword(e.target.value)} />
+              </div>
+              <button type="submit" className="btn btn-primary">Sign In</button>
+            </form>
+            <div className="auth-link">
+              Don't have an account? <a href="#" onClick={e => { e.preventDefault(); onToggle(); }}>Sign up</a>
+            </div>
+          </div>
+        </div>
+      );
+    };
+    
+    // Register Component
+    const Register = ({ onToggle }) => {
+      const [formData, setFormData] = useState({
+        name: '', email: '', password: '', confirmPassword: '', headline: '', track: 'Software Development'
+      });
+      const [error, setError] = useState('');
+      const { register } = useApp();
+      
+      const handleChange = (e) => {
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+      };
+      
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!formData.name || !formData.email || !formData.password) {
+          setError('Please fill required fields');
+          return;
+        }
+        if (formData.password !== formData.confirmPassword) {
+          setError('Passwords do not match');
+          return;
+        }
+        register(formData);
+      };
+      
+      return (
+        <div className="auth-wrapper">
+          <div className="auth-card">
+            <h1>Create Account</h1>
+            {error && <div className="alert alert-error">{error}</div>}
+            <form onSubmit={handleSubmit}>
+              <div className="form-group">
+                <label>Name *</label>
+                <input type="text" name="name" value={formData.name} onChange={handleChange} required />
+              </div>
+              <div className="form-group">
+                <label>Email *</label>
+                <input type="email" name="email" value={formData.email} onChange={handleChange} required />
+              </div>
+              <div className="form-group">
+                <label>Password *</label>
+                <input type="password" name="password" value={formData.password} onChange={handleChange} required />
+              </div>
+              <div className="form-group">
+                <label>Confirm Password *</label>
+                <input type="password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} required />
+              </div>
+              <div className="form-group">
+                <label>Headline</label>
+                <input type="text" name="headline" value={formData.headline} onChange={handleChange} placeholder="e.g., Full-Stack Developer" />
+              </div>
+              <div className="form-group">
+                <label>Primary Track</label>
+                <select name="track" value={formData.track} onChange={handleChange}>
+                  <option>Engineering</option>
+                  <option>Software Development</option>
+                  <option>Data/Analytics</option>
+                  <option>Graphic Design</option>
+                  <option>UX/UI</option>
+                </select>
+              </div>
+              <button type="submit" className="btn btn-primary">Create Account</button>
+            </form>
+            <div className="auth-link">
+              Already have an account? <a href="#" onClick={e => { e.preventDefault(); onToggle(); }}>Sign in</a>
+            </div>
+          </div>
+        </div>
+      );
+    };
+    
+    // Header Component
+    const Header = ({ view, setView }) => {
+      const { user, logout } = useApp();
+      
+      return (
+        <div className="app-header">
+          <div className="app-brand">ProDev Portfolio</div>
+          <div className="app-nav">
+            <div className={`nav-item ${view === 'dashboard' ? 'active' : ''}`} onClick={() => setView('dashboard')}>Dashboard</div>
+            <div className={`nav-item ${view === 'projects' ? 'active' : ''}`} onClick={() => setView('projects')}>Projects</div>
+            <div className={`nav-item ${view === 'skills' ? 'active' : ''}`} onClick={() => setView('skills')}>Skills</div>
+            <div className={`nav-item ${view === 'endorsements' ? 'active' : ''}`} onClick={() => setView('endorsements')}>Endorsements</div>
+          </div>
+          <div className="user-menu">
+            <div className="avatar">{user?.name?.charAt(0).toUpperCase()}</div>
+            <button className="btn btn-secondary btn-sm" onClick={logout}>Logout</button>
+          </div>
+        </div>
+      );
+    };
+    
+    // Dashboard Component
+    const Dashboard = ({ setView }) => {
+      const { user } = useApp();
+      const [projects, setProjects] = useState([]);
+      const [skills, setSkills] = useState([]);
+      const [endorsements, setEndorsements] = useState([]);
+      
+      useEffect(() => {
+        if (user) {
+          setProjects(store.getUserProjects(user.id));
+          setSkills(store.getUserSkills(user.id));
+          setEndorsements(store.getUserEndorsements(user.id));
+        }
+      }, [user]);
+      
+      const activeProjects = projects.filter(p => p.status !== 'Completed');
+      const completedProjects = projects.filter(p => p.status === 'Completed');
+      
+      return (
+        <div className="main-content">
+          <h1 style={{ marginBottom: '32px' }}>Welcome back, {user?.name}!</h1>
+          
+          <div className="card-grid mb-20">
+            <div className="card stat-card">
+              <div>Active Projects</div>
+              <div className="stat-value">{activeProjects.length}</div>
+              <div className="stat-label">In Progress</div>
+            </div>
+            <div className="card stat-card">
+              <div>Completed</div>
+              <div className="stat-value">{completedProjects.length}</div>
+              <div className="stat-label">Projects Done</div>
+            </div>
+            <div className="card stat-card">
+              <div>Skills</div>
+              <div className="stat-value">{skills.length}</div>
+              <div className="stat-label">Tracked</div>
+            </div>
+            <div className="card stat-card">
+              <div>Endorsements</div>
+              <div className="stat-value">{endorsements.length}</div>
+              <div className="stat-label">Received</div>
+            </div>
+          </div>
+          
+          <h2 style={{ marginBottom: '20px' }}>Quick Actions</h2>
+          <div className="card-grid">
+            <div className="card" style={{ cursor: 'pointer' }} onClick={() => setView('projects')}>
+              <h3 style={{ color: '#667eea', marginBottom: '12px' }}>📊 New Project</h3>
+              <p style={{ color: '#6b7280', fontSize: '14px' }}>Create a project to showcase your skills</p>
+            </div>
+            <div className="card" style={{ cursor: 'pointer' }} onClick={() => setView('skills')}>
+              <h3 style={{ color: '#667eea', marginBottom: '12px' }}>💡 Add Skills</h3>
+              <p style={{ color: '#6b7280', fontSize: '14px' }}>Document your competencies</p>
+            </div>
+            <div className="card" style={{ cursor: 'pointer' }} onClick={() => setView('endorsements')}>
+              <h3 style={{ color: '#667eea', marginBottom: '12px' }}>⭐ Request Endorsement</h3>
+              <p style={{ color: '#6b7280', fontSize: '14px' }}>Get validated feedback</p>
+            </div>
+          </div>
+        </div>
+      );
+    };
+    
+    // Projects Component
+    const Projects = () => {
+      const { user } = useApp();
+      const [projects, setProjects] = useState([]);
+      const [showModal, setShowModal] = useState(false);
+      const [editProject, setEditProject] = useState(null);
+      
+      useEffect(() => {
+        if (user) loadProjects();
+      }, [user]);
+      
+      const loadProjects = () => setProjects(store.getUserProjects(user.id));
+      
+      return (
+        <div className="main-content">
+          <div className="page-header">
+            <h1>My Projects</h1>
+            <button className="btn btn-primary" onClick={() => { setEditProject(null); setShowModal(true); }}>+ New Project</button>
+          </div>
+          
+          {projects.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-icon">📊</div>
+              <h3>No projects yet</h3>
+              <p>Create your first project to start building your portfolio</p>
+            </div>
+          ) : (
+            <div className="card-grid">
+              {projects.map(p => (
+                <div key={p.id} className="project-card card">
+                  <div className="project-header">
+                    <div>
+                      <div className="project-title">{p.title}</div>
+                      <span className="badge badge-primary">{p.type}</span>
+                    </div>
+                    <span className={`badge ${p.status === 'Completed' ? 'badge-success' : 'badge-warning'}`}>{p.status}</span>
+                  </div>
+                  <div className="project-meta">{p.problemStatement?.substring(0, 100)}...</div>
+                  {p.skills && p.skills.length > 0 && (
+                    <div className="skill-tags">
+                      {p.skills.map((s, i) => <span key={i} className="skill-tag">{s}</span>)}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+          
+          {showModal && (
+            <ProjectModal 
+              project={editProject}
+              onClose={() => setShowModal(false)}
+              onSave={() => { loadProjects(); setShowModal(false); }}
+            />
+          )}
+        </div>
+      );
+    };
+    
+    // Project Modal
+    const ProjectModal = ({ project, onClose, onSave }) => {
+      const [formData, setFormData] = useState(project || {
+        title: '', type: 'Software', problemStatement: '', objectives: '', tools: '',
+        startDate: '', status: 'Planned', skills: []
+      });
+      const [skillInput, setSkillInput] = useState('');
+      
+      const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+      
+      const addSkill = () => {
+        if (skillInput.trim() && !formData.skills.includes(skillInput.trim())) {
+          setFormData({ ...formData, skills: [...formData.skills, skillInput.trim()] });
+          setSkillInput('');
+        }
+      };
+      
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (project) {
+          store.updateProject(project.id, formData);
+        } else {
+          store.createProject(formData);
+        }
+        onSave();
+      };
+      
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>{project ? 'Edit Project' : 'New Project'}</h2>
+              <button className="close-btn" onClick={onClose}>×</button>
+            </div>
+            <form onSubmit={handleSubmit}>
+              <div className="modal-body">
+                <div className="form-group">
+                  <label>Title *</label>
+                  <input type="text" name="title" value={formData.title} onChange={handleChange} required />
+                </div>
+                <div className="form-group">
+                  <label>Type</label>
+                  <select name="type" value={formData.type} onChange={handleChange}>
+                    <option>Engineering</option>
+                    <option>Software</option>
+                    <option>Data</option>
+                    <option>Graphics</option>
+                    <option>Hybrid</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>Problem Statement *</label>
+                  <textarea name="problemStatement" value={formData.problemStatement} onChange={handleChange} required />
+                </div>
+                <div className="form-group">
+                  <label>Objectives</label>
+                  <textarea name="objectives" value={formData.objectives} onChange={handleChange} />
+                </div>
+                <div className="form-group">
+                  <label>Tools & Tech Stack</label>
+                  <input type="text" name="tools" value={formData.tools} onChange={handleChange} />
+                </div>
+                <div className="form-group">
+                  <label>Skills</label>
+                  <div className="flex gap-10">
+                    <input 
+                      type="text" 
+                      value={skillInput} 
+                      onChange={e => setSkillInput(e.target.value)}
+                      onKeyPress={e => e.key === 'Enter' && (e.preventDefault(), addSkill())}
+                      placeholder="Press Enter to add"
+                      style={{ flex: 1 }}
+                    />
+                    <button type="button" className="btn btn-secondary" onClick={addSkill}>Add</button>
+                  </div>
+                  <div className="skill-tags mt-20">
+                    {formData.skills.map((s, i) => (
+                      <span key={i} className="skill-tag" style={{ cursor: 'pointer' }} onClick={() => setFormData({ ...formData, skills: formData.skills.filter(sk => sk !== s) })}>{s} ×</span>
+                    ))}
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label>Start Date</label>
+                  <input type="date" name="startDate" value={formData.startDate} onChange={handleChange} />
+                </div>
+                <div className="form-group">
+                  <label>Status</label>
+                  <select name="status" value={formData.status} onChange={handleChange}>
+                    <option>Planned</option>
+                    <option>In Progress</option>
+                    <option>Completed</option>
+                  </select>
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
+                <button type="submit" className="btn btn-primary">Save Project</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      );
+    };
+    
+    // Skills Component
+    const Skills = () => {
+      const { user } = useApp();
+      const [skills, setSkills] = useState([]);
+      const [showModal, setShowModal] = useState(false);
+      
+      useEffect(() => {
+        if (user) loadSkills();
+      }, [user]);
+      
+      const loadSkills = () => setSkills(store.getUserSkills(user.id));
+      
+      return (
+        <div className="main-content">
+          <div className="page-header">
+            <h1>My Skills</h1>
+            <button className="btn btn-primary" onClick={() => setShowModal(true)}>+ Add Skill</button>
+          </div>
+          
+          {skills.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-icon">💡</div>
+              <h3>No skills yet</h3>
+              <p>Start documenting your competencies</p>
+            </div>
+          ) : (
+            <div className="card-grid">
+              {skills.map(s => (
+                <div key={s.id} className="card">
+                  <h3 style={{ marginBottom: '8px' }}>{s.name}</h3>
+                  <div style={{ color: '#667eea', fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', marginBottom: '16px' }}>{s.category}</div>
+                  {s.description && <p style={{ color: '#6b7280', fontSize: '14px', marginBottom: '16px' }}>{s.description}</p>}
+                  <div style={{ background: '#f3f4f6', height: '8px', borderRadius: '4px', overflow: 'hidden' }}>
+                    <div style={{ background: 'linear-gradient(90deg, #667eea, #764ba2)', width: `${(s.proficiency / 5) * 100}%`, height: '100%', borderRadius: '4px' }} />
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#6b7280', marginTop: '8px' }}>
+                    Level {s.proficiency}/5 - {s.proficiency <= 2 ? 'Beginner' : s.proficiency <= 3 ? 'Intermediate' : s.proficiency <= 4 ? 'Advanced' : 'Expert'}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          
+          {showModal && <SkillModal onClose={() => setShowModal(false)} onSave={() => { loadSkills(); setShowModal(false); }} />}
+        </div>
+      );
+    };
+    
+    // Skill Modal
+    const SkillModal = ({ onClose, onSave }) => {
+      const [formData, setFormData] = useState({ name: '', category: 'Engineering', description: '', proficiency: 3 });
+      
+      const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+      
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        store.createSkill(formData);
+        onSave();
+      };
+      
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Add Skill</h2>
+              <button className="close-btn" onClick={onClose}>×</button>
+            </div>
+            <form onSubmit={handleSubmit}>
+              <div className="modal-body">
+                <div className="form-group">
+                  <label>Skill Name *</label>
+                  <input type="text" name="name" value={formData.name} onChange={handleChange} required />
+                </div>
+                <div className="form-group">
+                  <label>Category</label>
+                  <select name="category" value={formData.category} onChange={handleChange}>
+                    <option>Engineering</option>
+                    <option>Coding</option>
+                    <option>Data</option>
+                    <option>Graphics/Design</option>
+                    <option>Communication</option>
+                    <option>Leadership</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>Description</label>
+                  <textarea name="description" value={formData.description} onChange={handleChange} />
+                </div>
+                <div className="form-group">
+                  <label>Proficiency: {formData.proficiency}/5</label>
+                  <input type="range" name="proficiency" min="1" max="5" value={formData.proficiency} onChange={handleChange} style={{ width: '100%' }} />
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
+                <button type="submit" className="btn btn-primary">Add Skill</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      );
+    };
+    
+    // Endorsements Component
+    const Endorsements = () => {
+      const { user } = useApp();
+      const [endorsements, setEndorsements] = useState([]);
+      const [showModal, setShowModal] = useState(false);
+      
+      useEffect(() => {
+        if (user) loadEndorsements();
+      }, [user]);
+      
+      const loadEndorsements = () => setEndorsements(store.getUserEndorsements(user.id));
+      
+      return (
+        <div className="main-content">
+          <div className="page-header">
+            <h1>Endorsements & Feedback</h1>
+            <button className="btn btn-primary" onClick={() => setShowModal(true)}>+ Add Endorsement</button>
+          </div>
+          
+          {endorsements.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-icon">⭐</div>
+              <h3>No endorsements yet</h3>
+              <p>Request feedback from mentors and colleagues</p>
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gap: '20px' }}>
+              {endorsements.map(e => (
+                <div key={e.id} className="card">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
+                    <div>
+                      <h4 style={{ marginBottom: '4px' }}>{e.endorserName}</h4>
+                      <div style={{ color: '#667eea', fontSize: '14px', fontWeight: 600 }}>{e.endorserRole}</div>
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#9ca3af' }}>
+                      {new Date(e.createdAt).toLocaleDateString()}
+                    </div>
+                  </div>
+                  {e.skills && e.skills.length > 0 && (
+                    <div className="skill-tags">
+                      {e.skills.map((s, i) => <span key={i} className="skill-tag">{s}</span>)}
+                    </div>
+                  )}
+                  {e.testimonial && (
+                    <div style={{ background: '#f8f9fa', padding: '16px', borderRadius: '8px', marginTop: '16px', fontStyle: 'italic', color: '#555' }}>
+                      "{e.testimonial}"
+                    </div>
+                  )}
+                  {e.rating && (
+                    <div style={{ marginTop: '12px', color: '#fbbf24', fontSize: '18px' }}>
+                      {'⭐'.repeat(e.rating)}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+          
+          {showModal && <EndorsementModal onClose={() => setShowModal(false)} onSave={() => { loadEndorsements(); setShowModal(false); }} />}
+        </div>
+      );
+    };
+    
+    // Endorsement Modal
+    const EndorsementModal = ({ onClose, onSave }) => {
+      const [formData, setFormData] = useState({
+        endorserName: '', endorserRole: '', relationship: 'Colleague', skills: [], rating: 5, testimonial: ''
+      });
+      const [skillInput, setSkillInput] = useState('');
+      
+      const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+      
+      const addSkill = () => {
+        if (skillInput.trim() && !formData.skills.includes(skillInput.trim())) {
+          setFormData({ ...formData, skills: [...formData.skills, skillInput.trim()] });
+          setSkillInput('');
+        }
+      };
+      
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        store.createEndorsement(formData);
+        onSave();
+      };
+      
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Add Endorsement</h2>
+              <button className="close-btn" onClick={onClose}>×</button>
+            </div>
+            <form onSubmit={handleSubmit}>
+              <div className="modal-body">
+                <div className="form-group">
+                  <label>Endorser Name *</label>
+                  <input type="text" name="endorserName" value={formData.endorserName} onChange={handleChange} required />
+                </div>
+                <div className="form-group">
+                  <label>Endorser Role *</label>
+                  <input type="text" name="endorserRole" value={formData.endorserRole} onChange={handleChange} required />
+                </div>
+                <div className="form-group">
+                  <label>Relationship</label>
+                  <select name="relationship" value={formData.relationship} onChange={handleChange}>
+                    <option>Supervisor</option>
+                    <option>Colleague</option>
+                    <option>Mentor</option>
+                    <option>Client</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>Skills Endorsed</label>
+                  <div className="flex gap-10">
+                    <input 
+                      type="text" 
+                      value={skillInput} 
+                      onChange={e => setSkillInput(e.target.value)}
+                      onKeyPress={e => e.key === 'Enter' && (e.preventDefault(), addSkill())}
+                      style={{ flex: 1 }}
+                    />
+                    <button type="button" className="btn btn-secondary" onClick={addSkill}>Add</button>
+                  </div>
+                  <div className="skill-tags mt-20">
+                    {formData.skills.map((s, i) => (
+                      <span key={i} className="skill-tag" style={{ cursor: 'pointer' }} onClick={() => setFormData({ ...formData, skills: formData.skills.filter(sk => sk !== s) })}>{s} ×</span>
+                    ))}
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label>Rating: {formData.rating}/5</label>
+                  <input type="range" name="rating" min="1" max="5" value={formData.rating} onChange={handleChange} style={{ width: '100%' }} />
+                  <div style={{ color: '#fbbf24', fontSize: '18px', marginTop: '8px' }}>
+                    {'⭐'.repeat(formData.rating)}
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label>Testimonial</label>
+                  <textarea name="testimonial" value={formData.testimonial} onChange={handleChange} rows="4" />
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
+                <button type="submit" className="btn btn-primary">Add Endorsement</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      );
+    };
+    
+    // Main App
+    const MainApp = () => {
+      const [view, setView] = useState('dashboard');
+      
+      return (
+        <div>
+          <Header view={view} setView={setView} />
+          {view === 'dashboard' && <Dashboard setView={setView} />}
+          {view === 'projects' && <Projects />}
+          {view === 'skills' && <Skills />}
+          {view === 'endorsements' && <Endorsements />}
+        </div>
+      );
+    };
+    
+    // Root App
+    const App = () => {
+      const { user, loading } = useApp();
+      const [showLogin, setShowLogin] = useState(true);
+      
+      if (loading) return <div className="auth-wrapper"><div className="auth-card text-center"><h2>Loading...</h2></div></div>;
+      
+      if (!user) {
+        return showLogin ? 
+          <Login onToggle={() => setShowLogin(false)} /> : 
+          <Register onToggle={() => setShowLogin(true)} />;
+      }
+      
+      return <MainApp />;
+    };
+    
+    // Render
+    ReactDOM.render(
+      <AppProvider>
+        <App />
+      </AppProvider>,
+      document.getElementById('root')
+    );
+  </script>
+</body>
+</html>
